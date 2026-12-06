@@ -1,6 +1,7 @@
 # Feasibility & Implementation Plan: Importing `llama.cpp` INI Presets
 
 ## Executive Summary
+
 **Feasibility:** **Extremely High (~95% natural alignment).**  
 Importing `llama.cpp` `--models-preset` INI files into Llama Recipe Manager is not only feasible, but it is the exact logical counterpart to the export feature we already implemented.
 
@@ -12,23 +13,25 @@ A deep analysis of your sample file (`4,053 lines`, **277 model presets**, inclu
 
 Inspecting your uploaded file reveals several patterns that our import engine must handle:
 
-| Pattern in INI | Example from Sample | Target in Recipe Manager |
-| :--- | :--- | :--- |
-| **Global Defaults (`[*]`)** | `ngl = 999`, `flash-attn = on`, `mlock = true` | Inherited by every recipe unless explicitly overridden in that section. |
-| **Path Variable Definitions** | `llama-root = /home/user/llama.cpp/models` | Stored in an expansion symbol table; **not** emitted as a CLI flag. |
-| **Multiple Root Overrides** | `llama-cpp-root = /home/user/llama.cpp.prismml` | Section-level variable definitions that override or augment globals. |
-| **Variable Placeholders** | `model = {llama-root}/gemma-4-12b-it-IQ4_NL.gguf` | **Expanded into plain text** before inserting into `model_path` & CLI `command`. |
-| **Multimodal Paths** | `mmproj = {llama-root}/.../mmproj-BF16.gguf` | Expanded and mapped to `mmproj_path` and `--mmproj <path>`. |
-| **Draft Models / MTP** | `spec-draft-model = {llama-root}/...` | Expanded and added to recipe `command`. |
-| **Section Comments** | `; Granite 4.2-30B IQ3_XXS — bartowski...` | Captured as the recipe's `description` or `gpu_info`. |
-| **Custom / Non-CLI Keys** | `runner = diffusion` | Filtered from CLI args or added as tags/metadata. |
+| Pattern in INI                | Example from Sample                               | Target in Recipe Manager                                                         |
+| :---------------------------- | :------------------------------------------------ | :------------------------------------------------------------------------------- |
+| **Global Defaults (`[*]`)**   | `ngl = 999`, `flash-attn = on`, `mlock = true`    | Inherited by every recipe unless explicitly overridden in that section.          |
+| **Path Variable Definitions** | `llama-root = /home/user/llama.cpp/models`        | Stored in an expansion symbol table; **not** emitted as a CLI flag.              |
+| **Multiple Root Overrides**   | `llama-cpp-root = /home/user/llama.cpp.prismml`   | Section-level variable definitions that override or augment globals.             |
+| **Variable Placeholders**     | `model = {llama-root}/gemma-4-12b-it-IQ4_NL.gguf` | **Expanded into plain text** before inserting into `model_path` & CLI `command`. |
+| **Multimodal Paths**          | `mmproj = {llama-root}/.../mmproj-BF16.gguf`      | Expanded and mapped to `mmproj_path` and `--mmproj <path>`.                      |
+| **Draft Models / MTP**        | `spec-draft-model = {llama-root}/...`             | Expanded and added to recipe `command`.                                          |
+| **Section Comments**          | `; Granite 4.2-30B IQ3_XXS — bartowski...`        | Captured as the recipe's `description` or `gpu_info`.                            |
+| **Custom / Non-CLI Keys**     | `runner = diffusion`                              | Filtered from CLI args or added as tags/metadata.                                |
 
 ---
 
 ## 2. Variable Expansion (`{llama-root}`)
 
 ### Why Plain Text Expansion is Required
+
 The SQLite database stores recipes as self-contained entities:
+
 - `model_path`: used by the UI to show file size, quantization badge, and check if the GGUF file exists on disk.
 - `command`: the exact command passed to `std::process::Command::new("llama-server")`.
 
@@ -63,7 +66,7 @@ flowchart TD
    - In your sample file, the paths are `/home/user/llama.cpp/models/...`.
    - On your local system, your models might reside at `/media/michaelq/Data/...`.
    - The UI Import dialog can detect root variables and ask:
-     > *"Detected `{llama-root}` = `/home/user/llama.cpp/models`. Would you like to remap this to your local models directory?"*
+     > _"Detected `{llama-root}` = `/home/user/llama.cpp/models`. Would you like to remap this to your local models directory?"_
    - This allows instant migration of foreign INI files onto any machine!
 
 ---
@@ -101,6 +104,7 @@ When converting an INI section to a recipe:
 ## 4. Proposed Architecture
 
 ### 1. Backend (Rust — `src-tauri/src/ini.rs`)
+
 - `parse_ini_presets(content: &str) -> Result<ParsedIniFile, String>`:
   - Parses sections and comments.
   - Extracts variables (`llama-root`) and handles `{...}` string interpolation.
@@ -110,15 +114,17 @@ When converting an INI section to a recipe:
   - Handles name collision via `unused_name` (`name (imported)`).
 
 ### 2. Frontend UI (SvelteKit)
+
 - **Import Button:** Added to Recipes Sidebar header next to "Export All" and in Command Palette (`Ctrl+K` -> "Import recipes from INI…").
 - **Import Modal (`ImportIniDialog.svelte`):**
-  - Shows file summary: *“Found 277 recipes in `example_model-configs.ini`”*.
+  - Shows file summary: _“Found 277 recipes in `example_model-configs.ini`”_.
   - Discovered variables panel:
-    - `{llama-root}`: [`/home/user/llama.cpp/models`] → *[Browse / Remap folder]*
+    - `{llama-root}`: [`/home/user/llama.cpp/models`] → _[Browse / Remap folder]_
   - Recipe table with select-all / deselect-all checkboxes.
   - “Import Selected (277)” button.
 
 ### 3. Standalone CLI Tool (`scripts/import-recipes-ini.py`)
+
 - For scripting and terminal workflows:
   ```bash
   python3 scripts/import-recipes-ini.py path/to/presets.ini [path/to/recipes.db] [--remap-root /media/models]
@@ -128,9 +134,9 @@ When converting an INI section to a recipe:
 
 ## 5. Feasibility Verdict
 
-| Metric | Evaluation |
-| :--- | :--- |
-| **Complexity** | Low–Medium (well-understood INI grammar and string replacement). |
-| **Performance** | Instantaneous (< 50ms to parse 4,000 lines and insert 277 recipes in SQLite). |
+| Metric                    | Evaluation                                                                         |
+| :------------------------ | :--------------------------------------------------------------------------------- |
+| **Complexity**            | Low–Medium (well-understood INI grammar and string replacement).                   |
+| **Performance**           | Instantaneous (< 50ms to parse 4,000 lines and insert 277 recipes in SQLite).      |
 | **Risk to Existing Data** | Zero (inserts new rows with collision-safe names; never mutates existing recipes). |
-| **Upstream Alignment** | High (enhances the INI ecosystem introduced in PR #93). |
+| **Upstream Alignment**    | High (enhances the INI ecosystem introduced in PR #93).                            |
