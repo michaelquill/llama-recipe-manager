@@ -110,5 +110,5 @@ def export_all(db_path: Path, out_path: Path):
 
 if __name__ == "__main__":
     db = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_DB_PATH
-    out = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("llama_models.ini")
+    out = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("sample_exports/llama_models.ini")
     export_all(db, out)
