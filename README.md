@@ -16,6 +16,10 @@ Save your `llama.cpp` invocations as named _recipes_, switch between them in one
 
 </div>
 
+> [!NOTE]
+> **This is an unofficial fork of Mohammad Ashar Khan's [Llama Recipe Manager](https://github.com/Llama-Recipe-Manager/llama-recipe-manager).**
+> Unless you need Preset INI import/export, please use the upstream repository instead—it is the definitive reference and provides prebuilt `.deb` and AppImage packages, whereas this fork must be built from source. Pull requests have been submitted upstream for the additional features, though it is uncertain whether they will be merged or remain consistent with future upstream releases.
+
 ---
 
 ## Highlights
