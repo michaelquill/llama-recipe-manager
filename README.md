@@ -16,6 +16,10 @@ Save your `llama.cpp` invocations as named _recipes_, switch between them in one
 
 </div>
 
+> [!NOTE]
+> **This is an unofficial fork of Mohammad Ashar Khan's [Llama Recipe Manager](https://github.com/Llama-Recipe-Manager/llama-recipe-manager).**
+> Unless you need Preset INI import/export, please use the upstream repository instead—it is the definitive reference and provides prebuilt `.deb` and AppImage packages, whereas this fork must be built from source. Pull requests have been submitted upstream for the additional features, though it is uncertain whether they will be merged or remain consistent with future upstream releases.
+
 ---
 
 ## Highlights
@@ -35,7 +39,17 @@ Llama Recipe Manager supports two-way integration with `llama-server` preset fil
 - **Export All to INI**: Click the **Export All** button in the Recipes sidebar header or run `export all recipes ini` from the Command Palette (`Ctrl+K` / `Cmd+K`) to generate a complete multi-model preset file.
 - **Run Directly with `llama-server`**:
   ```bash
-  llama-server --models-preset ./llama-models.ini
+  llama-server --models-preset ./llama_models.ini
+  ```
+- **CLI Utilities**:
+  Batch import and export directly from the terminal without opening the GUI:
+
+  ```bash
+  # Import presets with path remapping
+  python3 scripts/import-recipes-ini.py path/to/presets.ini [path/to/recipes.db] [--remap llama-root=/media/models]
+
+  # Export database to INI
+  python3 scripts/export-recipes-ini.py [path/to/recipes.db] [output.ini]
   ```
 
 ## Install
@@ -54,7 +68,7 @@ Full build instructions: [`docs/Development.md`](./docs/Development.md)
 
 ## Documentation
 
-- [Development guide](./docs/Development.md) · [Security policy](./SECURITY.md) · [Contributing](./CONTRIBUTING.md)
+- [Local deployment guide](./deployment.md) · [Development guide](./docs/Development.md) · [Security policy](./SECURITY.md) · [Contributing](./CONTRIBUTING.md)
 - [Changelog](./CHANGELOG.md) · [Code of Conduct](./CODE_OF_CONDUCT.md)
 
 ## License
