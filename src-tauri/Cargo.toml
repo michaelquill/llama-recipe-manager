@@ -1,12 +1,12 @@
 [package]
 name = "llama-recipe-manager"
-version = "0.5.0"
+version = "0.7.0"
 description = "Llama Recipe Manager — manage and launch llama-server recipes"
 authors = ["Mohammad Ashar Khan <ashar786khan@gmail.com>"]
 license = "MIT"
 edition = "2021"
-repository = "https://github.com/Llama-Recipe-Manager/llama-recipe-manager"
-homepage = "https://llama-recipe-manager.github.io"
+repository = "https://github.com/michaelquill/llama-recipe-manager"
+homepage = "https://github.com/michaelquill/llama-recipe-manager"
 
 [lints.clippy]
 all = { level = "warn", priority = -1 }
@@ -65,7 +65,7 @@ libc = "0.2"
 # Used to send Ctrl+Break to the llama-server process group on Windows
 # (the equivalent of SIGTERM for a console child of a GUI parent).
 [target."cfg(windows)".dependencies]
-windows-sys = { version = "0.61", features = [
+windows-sys = { version = "0.101", features = [
     "Win32_System_Console",
     "Win32_Foundation",
 ] }
