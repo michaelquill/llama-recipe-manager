@@ -10,7 +10,22 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-DEFAULT_DB_PATH = Path.home() / ".local/share/com.ashar.llama-recipe-manager/recipes.db"
+APP_ID = "com.ashar.llama-recipe-manager"
+
+
+def default_db_path() -> Path:
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / APP_ID / "recipes.db"
+    if sys.platform == "win32":
+        appdata = os.environ.get("APPDATA")
+        base = Path(appdata) if appdata else Path.home() / "AppData" / "Roaming"
+        return base / APP_ID / "recipes.db"
+    xdg = os.environ.get("XDG_DATA_HOME")
+    base = Path(xdg) if xdg else Path.home() / ".local" / "share"
+    return base / APP_ID / "recipes.db"
+
+
+DEFAULT_DB_PATH = default_db_path()
 
 # Flags managed directly by the app / Settings; forbidden in recipe.command
 FORBIDDEN_FLAGS = {

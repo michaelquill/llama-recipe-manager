@@ -36,7 +36,7 @@ Llama Recipe Manager supports two-way integration with `llama-server` preset fil
 
 - **Import from INI Presets**: Click the **Import INI** button in the Recipes sidebar header or run `import recipes ini presets` from the Command Palette (`Ctrl+K` / `Cmd+K`). The dialog previews models, resolves global `[*]` defaults, detects `{llama-root}` placeholders, allows remapping to your local paths, and batch-imports recipes into SQLite.
 - **Single Preset Export**: Right-click any recipe in the sidebar or open the 3-dot menu in Recipe Detail, then select **Export as INI preset…** (or **Export .ripe…** for app-to-app sharing).
-- **Export All to INI**: Click the **Export All** button in the Recipes sidebar header or run `export all recipes ini` from the Command Palette (`Ctrl+K` / `Cmd+K`) to generate a complete multi-model preset file with shared global `[*]` defaults.
+- **Export All to INI**: Click the **Export All** button in the Recipes sidebar header or run `export all recipes ini` from the Command Palette (`Ctrl+K` / `Cmd+K`) to generate a complete multi-model preset file.
 - **Run Directly with `llama-server`**:
   ```bash
   llama-server --models-preset ./llama_models.ini
